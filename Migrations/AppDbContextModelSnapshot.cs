@@ -45,7 +45,7 @@ namespace DashboardData.Migrations
                     b.Property<DateTime>("LastUpdate")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("LocationId")
+                    b.Property<int?>("LocationId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
@@ -123,9 +123,7 @@ namespace DashboardData.Migrations
                 {
                     b.HasOne("DashboardData.Models.Location", "Location")
                         .WithMany("Sensors")
-                        .HasForeignKey("LocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("LocationId");
 
                     b.Navigation("Location");
                 });

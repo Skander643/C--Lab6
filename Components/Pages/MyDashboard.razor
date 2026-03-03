@@ -1,67 +1,93 @@
-﻿@using DashboardData.Models
+﻿@page "/dashboard"
+@using DashboardData.Models
 @using DashboardData.Services
-@page "/dashboard"
 @rendermode InteractiveServer
 @attribute [StreamRendering]
 @inject ISensorService SensorService
 @inject NavigationManager NavManager
 
-
 <PageTitle>Mon Dashboard Data</PageTitle>
 
 <h1>Tableau de Bord</h1>
 
-<div class="alert-info" >  
+<div class="alert-info mb-3 p-2">
     Bienvenue sur l'interface de pilotage.
-    Nous somes le : <strong>@DateTime.Now.ToString("dd MMM yyyy")</strong>
+    Nous sommes le : <strong>@DateTime.Now.ToString("dd MMM yyyy")</strong>
 </div>
 
-<p>
+<div class="mb-3">
     Status du système :
-
-    @if (IsSystemOK) { 
-        <span class="badge bg-success">Opérationnel</span>  
+    @if (IsSystemOK)
+    {
+        <span class="badge bg-success">Opérationnel</span>
     }
-    else  {
-            <span class="badge bg-danger">Erreur Critique</span>
+    else
+    {
+        <span class="badge bg-danger">Erreur Critique</span>
     }
-</p>
+</div>
 
-@if(_isLoading) {
+<div class="mb-3">
+    <button class="btn btn-primary" @onclick="AddNewSensor">Add New</button>
+    <button class="btn btn-secondary" @onclick="LoadAll">All Sensors</button>
+    <button class="btn btn-danger" @onclick="LoadCritical">Alerts (> 30.0)</button>
+</div>
+
+@if (_isLoading)
+{
     <p><em>Chargement des données...</em></p>
 }
-else {
-    <button class="btn btn-primary" @onclick="AddNewSensor">Add New</button>
+else if (Sensors == null)
+{
+    <p>Aucune donnée disponible.</p>
+}
+else
+{
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>Capteur</th>
-                <th>Valeur</th>
+                <th>Sensor</th>
+                <th>Location</th>
+                <th>Current Value</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var sensor in _sensors)
+            @foreach (var sensor in Sensors)
             {
                 <tr>
                     <td>@sensor.Name</td>
+                    <td>@(sensor.Location?.Name ?? "Undefined")</td>
                     <td>@sensor.Value</td>
                 </tr>
             }
         </tbody>
-</table>
+    </table>
 }
 
 @code {
-
     private bool IsSystemOK = true;
-    private List<SensorData> _sensors = new List<SensorData>();
     private bool _isLoading = true;
+    private List<SensorData>? Sensors;
 
     protected override async Task OnInitializedAsync()
     {
-        _sensors = await SensorService.GetSensorsAsync();
+        await LoadAll();
+    }
+
+    private async Task LoadAll()
+    {
+        _isLoading = true;
+        Sensors = await SensorService.GetSensorsAsync();
         _isLoading = false;
     }
+
+    private async Task LoadCritical()
+    {
+        _isLoading = true;
+        Sensors = await SensorService.GetCriticalSensorsAsync(30.0);
+        _isLoading = false;
+    }
+
     private void AddNewSensor(MouseEventArgs args)
     {
         NavManager.NavigateTo("/add-sensor");

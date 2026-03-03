@@ -15,7 +15,7 @@ namespace DashboardData.Models
 
         public DateTime LastUpdate {get;set;} = DateTime.Now;
 
-        public int LocationId { get; set; }
+        public int? LocationId { get; set; }
         public Location Location { get; set; }
 
         public ICollection<Tag> Tags {get;set;} = new List<Tag>();
