@@ -59,7 +59,7 @@ else {
 
     protected override async Task OnInitializedAsync()
     {
-        _sensors = await SensorService.GetSensorDataAsync();
+        _sensors = await SensorService.GetSensorsAsync();
         _isLoading = false;
     }
     private void AddNewSensor(MouseEventArgs args)
