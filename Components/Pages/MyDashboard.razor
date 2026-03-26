@@ -15,6 +15,33 @@
     Nous sommes le : <strong>@DateTime.Now.ToString("dd MMM yyyy")</strong>
 </div>
 
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Sensors</h5>
+                <h2>@TotalSensors</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Global Average</h5>
+                <h2>@AverageValue.ToString("F1") °C</h2> <!-- F1 = 1 decimal place -->
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5 class="card-title">Max Value</h5>
+                <h2>@MaxValue.ToString("F1") °C</h2> <!-- F1 = 1 decimal place -->
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="mb-3">
     Status du système :
     @if (IsSystemOK)
@@ -69,9 +96,17 @@ else
     private bool _isLoading = true;
     private List<SensorData>? Sensors;
 
+    private int TotalSensors ;
+    private double AverageValue ;
+
+    private double MaxValue ;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadAll();
+        await getTotalSensors();
+        await getAverageValue();
+        await getMaxValue();
     }
 
     private async Task LoadAll()
@@ -87,6 +122,22 @@ else
         Sensors = await SensorService.GetCriticalSensorsAsync(30.0);
         _isLoading = false;
     }
+
+    private async Task getTotalSensors()
+    {
+        TotalSensors = await SensorService.GetTotalCountAsync();
+    }
+
+    private async Task getMaxValue()
+    {
+        MaxValue = await SensorService.GetMaxValueAsync();
+    }
+
+     private async Task getAverageValue()
+    {
+        AverageValue = await SensorService.GetAverageValueAsync();
+    }
+
 
     private void AddNewSensor(MouseEventArgs args)
     {

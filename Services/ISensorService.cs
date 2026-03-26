@@ -7,6 +7,11 @@ namespace DashboardData.Services
         Task<List<SensorData>> GetSensorsAsync();
         Task AddSensorAsync(SensorData sensorData);
         Task<List<SensorData>> GetCriticalSensorsAsync(double threshold);
+
+        Task<int> GetTotalCountAsync();
+        Task<double> GetAverageValueAsync();
+        Task<double> GetMaxValueAsync();
+
     }
 
     public class SensorService : ISensorService
@@ -35,12 +40,31 @@ namespace DashboardData.Services
         }
 
         public async Task<List<SensorData>> GetCriticalSensorsAsync(double threshold)
-{
-    return await _context.Sensors
-        .Include(s => s.Location)
-        .Where(s => s.Value > threshold) // Translated to: WHERE Value > @threshold
-        .OrderByDescending(s => s.Value) // Translated to: ORDER BY Value DESC
-        .ToListAsync();                  // Triggers SQL execution
-}
+        {
+            return await _context.Sensors
+                .Include(s => s.Location)
+                .Where(s => s.Value > threshold) // Translated to: WHERE Value > @threshold
+                .OrderByDescending(s => s.Value) // Translated to: ORDER BY Value DESC
+                .ToListAsync();                  // Triggers SQL execution
+        }
+
+        public async Task<int> GetTotalCountAsync()
+        {
+            return await _context.Sensors.CountAsync();
+        }
+
+        public async Task<double> GetAverageValueAsync()
+        {
+            return await _context.Sensors.AverageAsync(s => s.Value);
+        }
+
+        public async Task<double> GetMaxValueAsync()
+        {
+            return await _context.Sensors.MaxAsync(s => s.Value);
+        }
+
+
     }
+
+
 }
